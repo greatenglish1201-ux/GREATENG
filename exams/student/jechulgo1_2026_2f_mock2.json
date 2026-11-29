@@ -44,7 +44,7 @@
    ],
    "answer": "④",
    "why": "마지막 문장에서 많은 제조업체는 중간 지점(middle ground)에 만족했겠지만, 두 사람은 '싸면서도 성능이 좋은' 현미경을 만들기로 결심했다(were determined). 중간 수준에 만족한 것이 아니다.",
-   "wrong": "① hold a specimen and move from side to side, ② moving it closer to or farther from the lens, ③ a light source, ⑤ enormously expensive와 일치한다. 앞 문장의 compromise만 보고 ④를 고르지 않도록 주의."
+   "wrong": "① hold a specimen and move from side to side, ② moving it closer to or farther from the lens, ③ a light source, ⑤ enormously expensive와 일치한다. find a suitable compromise는 설계와 재료를 시험한 목적이다. might have settled는 다른 제조업체들이 택했을 법한 선택이고, were determined는 두 사람이 실제로 세운 목표다. 따라서 중간 수준에 만족했다는 ④가 본문과 어긋난다."
   },
   {
    "num": 3,
@@ -60,11 +60,11 @@
    "num": 4,
    "qtype": "문장삽입",
    "score": 3.3,
-   "question": "글의 흐름으로 보아, 주어진 문장이 들어가기에 가장 적절한 곳은?\n[주어진 문장] Such a low price is possible because the whole device is folded from a single flat sheet of paper, much like origami.\n\nMicroscopes have been an essential tool for science for over 400 years. ( ① ) If microscopes had not been invented, we might not have discovered bacteria or the microscopic structures of living organisms. ( ② ) In certain areas of the world, however, even basic light microscopes are not accessible due to their cost. ( ③ ) It was the Foldscope that Manu Prakash and Jim Cybulski presented as a solution to the problem. ( ④ ) The Foldscope, a paper microscope they invented, achieved powerful magnification, and cost less than a dollar in parts. ( ⑤ ) \"The idea has been to make science accessible to everybody,\" said Prakash.",
+   "question": "글의 흐름으로 보아, 주어진 문장이 들어가기에 가장 적절한 곳은?\n[주어진 문장] One reason the parts cost so little is that the body of the microscope can be folded from a single sheet of paper.\n\nMicroscopes have been an essential tool for science for over 400 years. ( ① ) If microscopes had not been invented, we might not have discovered bacteria or the microscopic structures of living organisms. ( ② ) In certain areas of the world, however, even basic light microscopes are not accessible due to their cost. ( ③ ) It was the Foldscope that Manu Prakash and Jim Cybulski presented as a solution to the problem. ( ④ ) The Foldscope, a paper microscope they invented, achieved powerful magnification, and cost less than a dollar in parts. ( ⑤ ) \"The idea has been to make science accessible to everybody,\" said Prakash.",
    "choices": [],
    "answer": "⑤",
-   "why": "주어진 문장의 Such a low price(그렇게 낮은 가격)는 ⑤ 바로 앞 문장의 '부품값이 1달러도 안 된다(cost less than a dollar)'를 가리킨다. the whole device는 종이 현미경 Foldscope다.",
-   "wrong": "④ 앞에는 현미경이 '비싸서' 쓸 수 없다는 내용과 Foldscope라는 이름만 나와, 낮은 가격을 가리킬 대상이 없다."
+   "why": "the parts cost so little은 ⑤ 바로 앞의 cost less than a dollar in parts를 받는다. 부품값을 제시한 뒤, 종이 한 장을 접어 본체를 만드는 구조가 비용을 낮추는 이유 중 하나라고 설명한다.",
+   "wrong": "④ 앞에서는 발명품의 이름과 용도만 소개한다. 부품값이 얼마나 낮은지는 ④와 ⑤ 사이에서 처음 언급한다."
   },
   {
    "num": 5,
@@ -86,10 +86,10 @@
    "num": 6,
    "qtype": "어법",
    "score": 3.4,
-   "question": "다음 글의 밑줄 친 부분 중, 어법상 틀린 것은?\nMoral realism represents a philosophical view ①<u>claiming</u> that objective ethical principles exist and should be followed by everyone. The primary task involves identifying clear moral standards through careful analysis and study of human behavior. One must examine various moral statements such as \"killing is morally wrong\" or \"honesty is virtuous\" in daily life. Yet, before assessing the truthfulness of such a statement, it is essential to determine whether it is even the kind of statement that can be judged as true or false. If it can ②<u>be</u>, one must then attempt to examine the statement in a real-world context. Such analytical work resembles ③<u>conducting</u> a detailed cost-benefit analysis of actions. It involves weighing negative and positive outcomes ④<u>what</u> specific actions might bring about. Assuming this is possible, then the statement can be said ⑤<u>to possess</u> absolute ethical authority from a moral realist perspective. In other words, truth becomes objective rather than subjective in nature.",
+   "question": "다음 글의 밑줄 친 부분 중, 어법상 틀린 것은?\nMoral realism represents a philosophical view ①<u>claiming</u> that objective ethical principles exist and should be followed by everyone. The primary task involves identifying clear moral standards through careful analysis and study of human behavior. One must examine various moral statements such as \"killing is morally wrong\" or \"honesty is virtuous\" in daily life. Yet, before assessing the truthfulness of such a statement, it is essential to determine whether it is even the kind of statement that can be judged as true or false. If it can ②<u>be</u>, one must then attempt to examine the statement in a real-world context. Such analytical work resembles ③<u>conducting</u> a detailed cost-benefit analysis of actions. It involves weighing the positive and negative outcomes of each action to determine whether the benefit of pursuing it, even after its likely costs are taken into account, ④<u>outweigh</u> the harm it may cause. Assuming this is possible, then the statement can be said ⑤<u>to possess</u> absolute ethical authority from a moral realist perspective. In other words, truth becomes objective rather than subjective in nature.",
    "choices": [],
    "answer": "④",
-   "why": "④ 앞에 선행사 outcomes가 있고, 뒤의 bring about은 목적어가 빠져 있다. 선행사가 있으므로 관계대명사 that(또는 which)을 써야 하고, 선행사를 포함하는 what은 쓸 수 없다.",
+   "why": "whether절의 주어는 단수 명사 the benefit이다. of pursuing it은 benefit을 꾸미고, even after its likely costs are taken into account는 별도의 부사절이다. 따라서 whether절의 동사는 outweighs가 되어야 한다.",
    "wrong": "① 명사 view를 꾸미는 현재분사, ② can be (judged)를 줄인 대동사 be, ③ resemble 뒤 동명사 목적어, ⑤ be said to+동사원형 — 모두 맞다."
   },
   {
@@ -220,7 +220,7 @@
    "num": 17,
    "qtype": "글의순서",
    "score": 3.6,
-   "question": "주어진 글 다음에 이어질 글의 순서로 가장 적절한 것은?\nA field sown with an old local variety of wheat may look like a sea of identical plants, yet its stalks differ slightly from one another in their genes. On a calm, sunny day, these small differences seem to matter little.\n\n(A) A field planted from a single, uniform modern variety has no such reserve. If one pest arrives that the variety cannot resist, every plant falls together, like a row of dominoes.\n\n(B) They begin to matter the moment conditions change — when a new disease sweeps in, when the rains fail, or when temperatures climb. Under such pressure, plants whose genes happen to suit the new conditions survive and leave more seeds, so the field slowly reshapes itself over generations. In this way, genetic variety works as a reserve the field can draw on in hard times.\n\n(C) A mixed field, by contrast, loses some plants but not the harvest. This is why farmers who keep old local varieties are protecting more than tradition: they are keeping the field's ability to recover.",
+   "question": "주어진 글 다음에 이어질 글의 순서로 가장 적절한 것은?\nA field of wheat grown from an old local variety may look like a sea of identical plants, but no two stalks carry exactly the same genes. On a calm, sunny day, these small differences seem to matter little.\n\n(A) A field planted from a single, uniform variety has no such reserve. If one pest arrives that the variety cannot resist, every plant falls together, like a row of dominoes.\n\n(B) They begin to matter the moment conditions change — when a new disease sweeps in, when the rains fail, or when temperatures climb. Under such pressure, plants whose genes happen to suit the new conditions survive and leave more seeds, so the field slowly reshapes itself over generations. In this way, genetic variety works as a reserve the field can draw on in hard times.\n\n(C) A mixed field, by contrast, loses some plants but not the harvest. This is why farmers who keep old local varieties are protecting more than tradition: they are keeping the field's ability to recover.",
    "choices": [
     "① (A)-(C)-(B)",
     "② (B)-(A)-(C)",
@@ -236,7 +236,7 @@
    "num": 18,
    "qtype": "빈칸추론",
    "score": 3.6,
-   "question": "다음 빈칸에 들어갈 말로 가장 적절한 것을 고르시오.\nStudies of clothing usually follow a garment along a straight road: it is bought, worn, washed, and finally thrown away. Within this picture, mending a torn seam or replacing a button simply adds a few more miles before the inevitable end. Some researchers, however, question whether a coat really has a 'biography' with a beginning, a middle, and an end. A jacket may be worn daily for a winter, then forgotten in a closet for years, then rescued for a costume party, cut down into a child's vest, and finally sold at a flea market to someone in another city. Some garments are even taken apart so that their buttons and zippers can live on in other clothes. Each of these turns gives the object a new use and a new owner. In other words, the life of a thing is better imagined as ________ than as a single line drawn from the shop to the trash can.",
+   "question": "다음 빈칸에 들어갈 말로 가장 적절한 것을 고르시오.\nStudies of clothing usually follow a garment along a straight road: it is bought, worn, washed, and finally thrown away. Within this picture, mending a torn seam or replacing a button simply adds a few more miles before the inevitable end. Some researchers, however, question whether a coat really has a 'biography' with a beginning, a middle, and an end. A jacket may be worn daily for a winter, then forgotten in a closet for years, then rescued for a costume party, cut down into a child's vest, and finally sold at a flea market to someone in another city. Some garments are even taken apart so that their buttons and zippers can live on in other clothes. Over time, a garment may take on a new role or pass into someone else's hands. In other words, the life of a thing is better imagined as ________ than as a single line drawn from the shop to the trash can.",
    "choices": [
     "① a straight road leading to a fixed destination",
     "② a story that ends when its first owner loses interest",
@@ -246,7 +246,7 @@
    ],
    "answer": "⑤",
    "why": "재킷이 입히고, 잊히고, 다시 쓰이고, 고쳐지고, 팔리는 과정을 보면 물건의 삶은 직선이 아니라 '여러 번 되돌아오고 돌아가는 구불구불한 길'이다.",
-   "wrong": "① 1문장의 straight road는 글이 비판하는 관점이다. ④ 물건은 같은 출발점으로 돌아오지 않고 새 용도·새 주인으로 간다. ②③ 본문에 근거가 없다."
+   "wrong": "① 1문장의 straight road는 글이 비판하는 관점이다. ④ 재사용이나 재판매가 늘 처음 상태로 돌아간다는 뜻은 아니다. ②③ 본문에 근거가 없다."
   },
   {
    "num": 19,
@@ -277,23 +277,23 @@
     "⑤ a decoration that hides the damage underneath"
    ],
    "answer": "④",
-   "why": "감정을 말로 표현하면 생각이 정리되고, 도움을 받을 수 있어 다시 일어서기 쉽다. 그러니 감정 표현은 벽의 '균열'이 아니라 구조를 '떠받치는 기둥(beam)'이다.",
+   "why": "감정을 말로 표현하면 생각이 정리되고, 도움을 받을 수 있어 다시 일어서기 쉽다. 그러니 감정 표현은 벽의 '균열'이 아니라 구조를 '떠받치는 들보(beam)'이다.",
    "wrong": "선지가 모두 벽 비유다. ①②③ 감정 표현을 약점으로 보는 통념 쪽이고, ⑤ 감추는 것이라 글과 반대다."
   },
   {
    "num": 21,
    "qtype": "어휘",
    "score": 3.8,
-   "question": "(A), (B), (C)의 각 네모 안에서 문맥에 맞는 낱말로 가장 적절한 것은?\nSports reporting, especially in printed newspapers, occupies a strangely contradictory place within its own profession. On the one hand, fans (A) [eagerly / rarely] turn to reporters' match descriptions and analysis, and those who cover sport in all its forms rank among the most widely noticed writers of our time. The reflections of a small group of star sports columnists are in great demand at leading papers, and their generous salaries make colleagues on other news desks envious. On the other hand, the regard these writers receive from fellow journalists is far (B) [greater / smaller] than their audiences or earnings would suggest. A worn-out joke still dismisses sport as the 'toy department' of the newsroom, a phrase used to belittle what sports writers produce. The result of this refusal to treat the field seriously is an odd one: sports journalists are widely read yet seldom (C) [respected / ignored].",
+   "question": "(A), (B), (C)의 각 네모 안에서 문맥에 맞는 낱말로 가장 적절한 것은?\nSports reporting, especially in printed newspapers, occupies a strangely contradictory place within its own profession. On the one hand, fans (A) [eagerly / rarely] turn to reporters' match descriptions and analysis, and those who cover sport in all its forms rank among the most widely noticed writers of our time. The reflections of a small group of star sports columnists are in great demand at leading papers, and their generous salaries make colleagues on other news desks envious. On the other hand, their standing among fellow journalists is far (B) [higher / lower] than their popularity or earnings would suggest. A worn-out joke still dismisses sport as the 'toy department' of the newsroom, a phrase used to belittle what sports writers produce. The result of this refusal to treat the field seriously is an odd one: sports journalists are widely read yet seldom (C) [respected / ignored].",
    "choices": [
-    "① eagerly … greater … respected",
-    "② eagerly … smaller … respected",
-    "③ eagerly … smaller … ignored",
-    "④ rarely … greater … ignored",
-    "⑤ rarely … smaller … respected"
+    "① eagerly … higher … respected",
+    "② eagerly … lower … respected",
+    "③ eagerly … lower … ignored",
+    "④ rarely … higher … ignored",
+    "⑤ rarely … lower … respected"
    ],
    "answer": "②",
-   "why": "(A) 팬들이 기사를 '열심히(eagerly)' 찾아 읽는다. (B) On the other hand 뒤이므로 동료 기자들의 평가는 독자 수·연봉에 비해 '더 작다(smaller)'. (C) '많이 읽히지만 존중받지(respected) 못한다'는 역설이다.",
+   "why": "(A) 팬들이 기사를 '열심히(eagerly)' 찾아 읽는다. (B) On the other hand 뒤이므로 동료 기자들 사이에서의 지위는 인기나 연봉으로 짐작할 때보다 '더 낮다(lower)'. (C) '많이 읽히지만 존중받지(respected) 못한다'는 역설이다.",
    "wrong": "③ (C)에 ignored를 넣으면 '많이 읽히고 무시도 안 된다'가 되어 역설이 사라진다."
   },
   {
@@ -313,13 +313,13 @@
    "question": "다음 글의 내용을 한 문장으로 요약하고자 한다. 빈칸 (A), (B)에 들어갈 말로 가장 적절한 것은?\nAsk what a person ought to learn, and anthropologists have a ready reply: it depends on where that person lives. Knowledge that is essential in one community may be useless in another, so there is no universal list of lessons that every human being must master. Yet this observation hides a less comfortable consequence. Differences between cultures can only be noticed if, inside each culture, people learn largely the same things; a society whose members each studied whatever they pleased would have no recognizable culture to compare. For that reason, no community leaves the choice of learning entirely to the individual. Nowhere on earth may a person learn simply anything he or she wishes. And it is the school, founded by the community rather than by the family, that sees to it that each member acquires what the group requires.\n\n[요약문] Although what people must learn __(A)__ from one culture to another, every society expects its members to __(B)__ a shared body of knowledge, and it relies on schools to make sure they do.",
    "choices": [
     "① differs … question",
-    "② expands … adopt",
+    "② expands … master",
     "③ remains … select",
     "④ differs … select",
-    "⑤ differs … adopt"
+    "⑤ differs … master"
    ],
    "answer": "⑤",
-   "why": "무엇을 배워야 하는지는 문화마다 '다르지만(differs)', 문화 차이가 드러나려면 각 사회 안에서 사람들이 대체로 같은 것을 배워야 한다. 그래서 사회는 구성원이 공통 지식을 '받아들이기(adopt)'를 요구하고, 학교가 그 일을 맡는다.",
+   "why": "무엇을 배워야 하는지는 문화마다 '다르지만(differs)', 문화 차이가 드러나려면 각 사회 안에서 사람들이 대체로 같은 것을 배워야 한다. 그래서 사회는 구성원이 공통 지식을 '충분히 익히기(master)'를 요구하고, 학교가 그 일을 맡는다.",
    "wrong": "④ select(스스로 고르다)는 '누구도 원하는 것을 마음대로 배울 수 없다'는 본문과 반대다. ③ remains도 본문과 반대다."
   },
   {
@@ -331,12 +331,12 @@
     "① the dangers it meets during the day",
     "② how much repair its body requires",
     "③ the amount of food it can easily find",
-    "④ the size of the animals that hunt it",
+    "④ how much energy an animal saves by remaining inactive",
     "⑤ how hidden its sleeping place is"
    ],
    "answer": "②",
    "why": "'less on ___ than on what its surroundings allow' 구조이므로, 빈칸에는 '주변 환경'과 대비되는 몸 안의 요인, 즉 몸이 필요로 하는 회복의 양이 들어간다.",
-   "wrong": "①③④⑤는 모두 본문에 나온 환경 요인(위험, 먹이, 포식자, 은신처)이다. 내용은 맞지만 구조상 빈칸에 들어갈 수 없다."
+   "wrong": "④는 잠을 자며 절약하는 에너지의 양이다. 첫 번째 가설은 활동하며 소모한 몸에 얼마나 많은 회복이 필요한지에 초점을 둔다. ① 위험, ③ 먹이, ⑤ 은신처는 모두 두 번째 가설에서 다루는 환경 요인이다."
   },
   {
    "num": 25,
@@ -358,7 +358,7 @@
    "num": 26,
    "qtype": "글의순서",
    "score": 4.2,
-   "question": "주어진 글 다음에 이어질 글의 순서로 가장 적절한 것은?\nOrganizations today are drowning in data — every online purchase, social media post, and sensor reading adds another drop to an ocean that never stops rising.\n\n(A) Yet owning an ocean of data is not the same as knowing what lies beneath its surface. Raw records, left alone, answer no questions; they simply pile up. Someone, or something, has to ask them.\n\n(B) As the ocean deepens, diving by hand becomes impossible, and the need for such tools only grows. An organization without them is like a ship anchored over sunken treasure it cannot reach: rich on paper, poor in practice. For any organization that hopes to stay competitive, learning to mine its data is no longer a choice.\n\n(C) That is the task of data mining, which dives into vast datasets to bring up patterns, links, and trends no human eye would catch. Retailers use it to anticipate what customers will want next, and hospitals use it to spot signs of illness hidden in thousands of patient records.",
+   "question": "주어진 글 다음에 이어질 글의 순서로 가장 적절한 것은?\nOrganizations today are drowning in data — every online purchase, social media post, and sensor reading adds another drop to an ocean that never stops rising.\n\n(A) Yet owning an ocean of data is not the same as knowing what lies beneath its surface. Raw records, left alone, answer no questions; they simply pile up. Someone, or something, has to ask them.\n\n(B) As the ocean deepens, diving by hand becomes impossible, and the need for such tools only grows. An organization without them is like a ship anchored over sunken treasure it cannot reach: rich on paper, poor in practice. For any organization that hopes to stay competitive, learning to mine its data is no longer a choice.\n\n(C) That is the task of data mining, which dives into vast datasets to bring up patterns, links, and trends no human eye would catch. Retailers use data-mining tools to anticipate demand, and hospitals use them to detect patterns in patient records.",
    "choices": [
     "① (A)-(C)-(B)",
     "② (B)-(A)-(C)",
@@ -367,7 +367,7 @@
     "⑤ (C)-(B)-(A)"
    ],
    "answer": "①",
-   "why": "(A) Yet은 '데이터가 넘친다'를 뒤집는다. (C) That is the task는 (A) 끝의 '누군가 질문해야 한다'를 받는다. (B) such tools와 them은 (C)의 data mining을 가리키므로 마지막이다.",
+   "why": "(A) Yet은 '데이터가 넘친다'를 뒤집는다. (C) That is the task는 (A) 끝의 '누군가 질문해야 한다'를 받는다. (B) such tools와 them은 (C)의 복수 명사 data-mining tools를 가리키므로 마지막이다.",
    "wrong": "(B)의 As the ocean deepens가 주어진 글의 ocean과 이어지는 것처럼 보이지만, such tools가 가리킬 대상이 (C)에 있으므로 (B)는 맨 뒤다."
   },
   {

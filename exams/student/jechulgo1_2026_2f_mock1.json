@@ -72,14 +72,14 @@
    "score": 3.3,
    "question": "다음 글의 제목으로 가장 적절한 것은?\nA large part of what we see is what we expect to see. This explains why we \"see\" faces and figures in a flickering campfire, or in moving clouds. This is why Leonardo da Vinci advised artists to discover their motifs by staring at patches on a blank wall. A fire provides a constant flickering change in visual information that never integrates into anything solid and thereby allows the brain to engage in a play of hypotheses. On the other hand, the wall does not present us with very much in the way of visual clues, and so the brain begins to make more and more hypotheses and desperately searches for confirmation. A crack in the wall looks a little like the profile of a nose and suddenly a whole face appears, or a leaping horse, or a dancing figure. In cases like these the brain's visual strategies are projecting images from within the mind out onto the world.",
    "choices": [
-    "① Perception Shaped More by Anticipation Than by Sight",
+    "① How Expectations Shape What We See",
     "② Leonardo da Vinci's Method for Discovering Artistic Motifs",
     "③ How the Brain Integrates Flickering Visual Information",
     "④ The Scarcity of Visual Clues in Ordinary Surroundings",
     "⑤ Why Humans Misidentify Faces in Moving Clouds"
    ],
    "answer": "①",
-   "why": "첫 문장 '보는 것의 상당 부분은 보기를 기대하는 것'과 마지막 문장 '마음속 이미지를 바깥에 투사한다'를 합친 제목이다(expect → anticipation).",
+   "why": "불꽃과 구름의 형태, 벽의 얼룩을 볼 때 사람들은 이미 머릿속에 있는 이미지에 맞추어 시각적 단서를 해석한다. 이 사례들을 아우르는 제목은 ‘기대가 우리가 보는 것에 어떤 영향을 주는가’이다.",
    "wrong": "② 다빈치의 조언과 ④ 벽의 단서 부족은 예시일 뿐이다. ③ 불빛 정보는 '결코 하나로 합쳐지지 않는다(never integrates)'고 했다. ⑤는 구름 속 얼굴 하나로 범위를 좁혔다."
   },
   {
@@ -190,11 +190,11 @@
    "num": 14,
    "qtype": "어법",
    "score": 3.6,
-   "question": "다음 글의 밑줄 친 부분 중, 어법상 틀린 것은?\nMuseums have their origins, both materially and conceptually, in the collections of the wealthy and the privileged. Historically, they displayed the wealth of the collector, but also his cognitive power. The acquisition and display of beautiful, curious, or rare objects in the Renaissance ①<u>confirming</u> the collector's access to the secrets of the universe contained in those objects, ②<u>which</u> mediated between the visible and the invisible, the material world and the order that underlay ③<u>it</u>. The collection indexed its proprietor's access to this domain of hidden meaning and placed outsiders who ④<u>were</u> granted access to the collections in an inferior position. Paying their respects to the collection, they acknowledged the status of the collector. Although the evolution of the collection into the museum during the early modern period ⑤<u>occurs</u> along with a series of epistemic shifts in the structure of knowledge, museums remain fundamentally concerned with expressing the relationship of knowledge and ownership to identity, power, and status.",
+   "question": "다음 글의 밑줄 친 부분 중, 어법상 틀린 것은?\nMuseums have their origins, both materially and conceptually, in the collections of the wealthy and the privileged. Historically, they displayed the wealth of the collector, but also his cognitive power. The acquisition and display of beautiful, curious, or rare objects in the Renaissance ①<u>confirming</u> the collector's access to the secrets of the universe contained in those objects, ②<u>which</u> mediated between the visible and the invisible, the material world and the order that underlay ③<u>it</u>. The collection indexed its proprietor's access to this domain of hidden meaning and placed outsiders who ④<u>were</u> granted access to the collections in an inferior position. Paying their respects to the collection, they acknowledged the status of the collector. Although the evolution of the collection into the museum during the early modern period ⑤<u>occurred</u> along with a series of epistemic shifts in the structure of knowledge, museums remain fundamentally concerned with expressing the relationship of knowledge and ownership to identity, power, and status.",
    "choices": [],
    "answer": "①",
    "why": "주어 The acquisition and display of … objects in the Renaissance가 길지만, 문장에 본동사가 없다. confirming → confirmed.",
-   "wrong": "② 앞의 objects를 받는 계속적 용법, ③ it = the material world, ④ 선행사 outsiders가 복수, ⑤ 주어 the evolution이 단수 — 모두 맞다."
+   "wrong": "② 앞의 objects를 받는 계속적 용법, ③ it = the material world, ④ 선행사 outsiders가 복수, ⑤ occurred는 during the early modern period가 가리키는 과거의 변화를 서술 — 모두 맞다."
   },
   {
    "num": 15,
@@ -342,17 +342,17 @@
    "num": 25,
    "qtype": "빈칸추론",
    "score": 4.1,
-   "question": "다음 빈칸에 들어갈 말로 가장 적절한 것을 고르시오.\nThe rise of digital platforms has made us far more guarded about what we reveal online. Students and job seekers comb through their profiles, aware that admissions officers and employers may be looking. Yet this instinct to put our best foot forward is not confined to screens; it shapes our conduct in the physical world as well. Researchers at a British university once examined campus security records to identify the three spots where bicycles were most often stolen. Rather than adding guards or cameras, they simply hung large posters showing a pair of staring eyes above the words 'We Are Watching You.' Thefts at those spots dropped sharply, while they rose elsewhere on campus. Notably, the posters were mere paper: no one was actually monitoring the racks. What restrained the would-be thieves, then, was not ________, but the mere impression of being observed.",
+   "question": "다음 빈칸에 들어갈 말로 가장 적절한 것을 고르시오.\nThe rise of digital platforms has made us far more guarded about what we reveal online. Students and job seekers comb through their profiles, aware that admissions officers and employers may be looking. Yet this instinct to put our best foot forward is not confined to screens; it shapes our conduct in the physical world as well. Researchers at a British university once examined campus security records to identify the three spots where bicycles were most often stolen. Rather than adding guards or cameras, they simply hung large posters showing a pair of staring eyes above the words 'We Are Watching You.' Thefts fell sharply at those racks but rose elsewhere on campus. The posters had changed nothing about the way the racks were monitored. What they had changed was ________.",
    "choices": [
-    "① the heightened visibility of their online profiles",
-    "② the deterrent effect of additional security personnel",
-    "③ any actual likelihood of detection",
-    "④ a sudden scarcity of unattended bicycles",
-    "⑤ the formal penalties displayed beneath the eyes"
+    "① how willing bicycle owners were to report a theft",
+    "② how closely campus security officers watched the racks",
+    "③ how likely potential thieves thought they were to be seen",
+    "④ how easily stolen bicycles could be identified elsewhere",
+    "⑤ how severe students believed the penalty for theft would be"
    ],
    "answer": "③",
-   "why": "포스터는 종이일 뿐 아무도 실제로 감시하지 않았다(no one was actually monitoring). 도둑을 막은 것은 실제로 들킬 가능성이 아니라 '보이고 있다는 느낌'이었다.",
-   "wrong": "② 경비를 늘리지 않았다(Rather than adding guards). ⑤ 포스터에는 처벌 문구가 없었다. ①은 첫 부분의 온라인 이야기다."
+   "why": "감시 방식은 그대로였지만 포스터의 눈 그림과 문구는 자전거를 훔치려는 사람에게 누군가 보고 있을지도 모른다는 느낌을 주었다. 달라진 것은 이들이 생각한 목격 가능성이다.",
+   "wrong": "⑤도 인식의 변화이지만, 포스터는 처벌의 강도를 언급하지 않는다. ②는 실제 감시 방식이 달라졌다는 뜻이어서 본문과 어긋난다. ① 신고 의사와 ④ 도난 자전거 식별에 관한 근거도 없다."
   },
   {
    "num": 26,

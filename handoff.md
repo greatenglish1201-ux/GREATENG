@@ -487,6 +487,14 @@
 - 확인: 가짜 GAS(POST textarea 응답) 브라우저 테스트 — savePassage 24회(id 24개 고유)·saveBooks 3회, payload 열 = 기존과 같음. index 자료 보기: 교재 3개 라벨 표시 → 1강 → 지문 열기 → 문장 기호·블록 다이어그램·블록 요약 빈칸·끊어읽기·구문 분석 정상. JS 오류 없음.
 - 기존 화면 특성(이번 변경 아님): 자료 보기 상세의 '구조 유형' 선택칸은 3개 값만 있어 그 밖 유형(비교→대조 등)은 첫 값으로 보이고, 교재 선택칸도 BOOK_DEFS 밖 교재는 첫 값(ABSO)으로 보임 — teacher 분석 지문도 같음.
 
+### 2026-11-29 (51차) — 제철고1 2학기 기말 예상문제 1·2회 필립 검수 반영 (exams/student 2개 갱신, 코드 수정 없음)
+- 필립이 시험지·학생용 해설지(1·2회)에 직접 고친 내용을 문단 비교로 찾아 검토 → 17번만 절충안, 나머지 그대로 반영.
+- 1회: 5번 정답 선지 → How Expectations Shape What We See / 14번 ⑤ occurs → occurred(수능 원문은 occurs, 시제 의심 소지 제거) / 25번 끝부분 "…had changed nothing about the way the racks were monitored. What they had changed was ____." + 선지 how절 5개(정답 ③ how likely potential thieves thought they were to be seen) / 학생 해설 5·14·25.
+- 2회: 4번 주어진 문장 "One reason the parts cost so little is that the body of the microscope can be folded from a single sheet of paper." / 6번 ④ what → whether절 수일치 오류 outweigh(문장 재구성) / 17번 주어진 글 필립 문장 + **grown from an old local variety**(절충안 — 현대 밀 품종 균일성·(A) 단일 품종과의 모순 방지), (A) modern 삭제 / 18번 "Over time, a garment may take on a new role or pass into someone else's hands." / 21번 (B) higher/lower, "their standing among fellow journalists … popularity or earnings" / 23번 adopt → master / 24번 ④ → how much energy an animal saves by remaining inactive / 26번 (C) data-mining tools·them / 학생 해설 2·4·6·18·20·21·23·24·26.
+- 반영 위치: /home/claude/exam1·exam2 items.py(문항·검수 필드에 11.29 표기)·student.py(필립 해설 그대로) → build.py → meta.gate·review_priority 재기입 → 게이트(1회 원문보존 18·2회 15 + 밑줄 2는 의도된 예외, 경고: 1회 12번 92%, 2회 4번 91%·6번 96%) → gen_modern/gen_answers로 시험지·해설지 2종 모던 디자인 재생성(1회 13·9·3쪽, 2회 13·9·4쪽) → 필립본 문단이 모두 들어갔는지 확인(머리 양식·17번 절충 제외).
+- 정답 배열 변화 없음(1회 ②④②⑤①②①⑤④⑤③③①①③④①②②④⑤⑤③①③④②④, 2회 ①④③⑤③④⑤③④②①④②①②③②⑤①④②①⑤②⑤①④③).
+- `exams/student/jechulgo1_2026_2f_mock1.json`·`mock2.json` 재생성(index 학교 예상문제).
+
 ## 진행 중
 - **기출 외부지문 자료 보기(50차)**: 필립이 teacher.html → 📥 분석 가져오기 → `제철고1_기출외부지문_분석.json` 선택 → 공개 여부 선택. 저장 후 index 자료 보기에서 교재 3개 확인.
 - **기출 외부지문 세트(49차)**: ① GAS v15 배포 여부 확인(안 됐으면 v15 배포 — 35차 항목) ② 1학기 기말 27번 정답(④로 둠, 복원본 판독 ③) 필립 확인 ③ 관리자 패널에서 원할 때 공개.
