@@ -3969,11 +3969,11 @@ function Setup({selectedTypes,setSelectedTypes,toggleType,toggleAll,filtP,selPas
 }
 
 /* ── 타이머 컴포넌트 ── */
-function Timer({timerKey,onExpire,stopped}){
-  const [left,setLeft]=useState(120);
+function Timer({timerKey,onExpire,stopped,seconds=120}){ // seconds: 문항 제한 시간(기본 2분, 주제 판별은 3분)
+  const [left,setLeft]=useState(seconds);
   const [paused,setPaused]=useState(false);
   const [frozen,setFrozen]=useState(false);
-  useEffect(()=>{setLeft(120);setPaused(false);setFrozen(false);},[timerKey]);
+  useEffect(()=>{setLeft(seconds);setPaused(false);setFrozen(false);},[timerKey]);
   useEffect(()=>{if(stopped)setFrozen(true);},[stopped]);
   useEffect(()=>{
     if(paused||frozen)return;
@@ -3983,7 +3983,7 @@ function Timer({timerKey,onExpire,stopped}){
   },[left,paused,stopped]);
 
   const m=Math.floor(left/60), sec=left%60;
-  const pct=left/120*100;
+  const pct=left/seconds*100;
   const color=left<=30?'#C0392B':left<=60?'#C9A84C':S.c.wine;
   return(
     <div style={{display:'flex',alignItems:'center',gap:10}}>
@@ -4092,7 +4092,7 @@ function Quiz({q,idx,total,userAnswer,showAnswer,onSubmit,onNext,score,ansMode,g
 
         {/* 타이머 */}
         <div style={{marginBottom:14}}>
-          <Timer timerKey={timerKey} onExpire={handleExpire} stopped={!!userAnswer}/>
+          <Timer timerKey={timerKey} onExpire={handleExpire} stopped={!!userAnswer} seconds={q.type==='judge'?180:120}/>
         </div>
 
         {/* 문제 카드 */}
