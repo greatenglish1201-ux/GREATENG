@@ -2953,12 +2953,15 @@ function App(){
 
   // 🧹 55차: 이미 출제DB에 저장된 무관 문장 중 극단 표현(지문에 없는 most·best·always 등)이 든 것만 찾아 고쳐 저장.
   // 학생에게 보이는 문장(candidates[sel])만 수정, 나머지 필드(sel·insert_pos·confirmed·해설 등)는 그대로. 저장 전 원본 백업 JSON 다운로드.
+  // 59차: 점검이 1~2분 걸려 그 사이 화면을 벗어나면 브라우저(특히 태블릿)가 confirm/alert 창을 자동으로 닫아 아무 반응이 없던 문제
+  //       → 점검 결과·실행 확인·완료 결과를 브라우저 창 대신 페이지 안 창(irrelModal)으로 표시.
   const [irrelFix,setIrrelFix]=useState({run:false,done:0,total:0,phase:''});
+  const [irrelModal,setIrrelModal]=useState(null); // {stage:'confirm'|'done', bookKw, found, info, report, changes, saved, kept, failed}
+  const irrelDl=(name,obj)=>{try{const b=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);}catch(e){}};
   const fixIrrelAll=useCallback(async()=>{
     if(running.current)return;
     if(!apiKey){alert('API Key를 먼저 설정해주세요.');setShowSet(true);return;}
     if(!appsUrl){alert('설정에서 Apps Script URL을 먼저 입력해주세요.');return;}
-    const dl=(name,obj)=>{try{const b=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);}catch(e){}};
     // 56차: 교재 범위 지정 — 교재명·id 일부(기본 '빈순삽' = NE능률 빈순삽함/빈순삽합). 비우면 전체.
     const bookKw=prompt('점검할 교재 이름(일부)을 입력하세요.\n기본값: 빈순삽 (빈순삽함·빈순삽합 모두 포함)\n비우고 확인하면 전체 교재를 점검합니다.','빈순삽');
     if(bookKw===null)return;
@@ -2969,11 +2972,11 @@ function App(){
       const pr=await jsonpFetch(appsUrl,{action:'getPassages'});
       if(!pr.ok)throw new Error(pr.error||'지문 목록 불러오기 실패');
       const passages=(pr.passages||[]).filter(p=>p&&p.id&&(!kw||[p.source,p.id,p.title].some(v=>String(v||'').toLowerCase().includes(kw))));
-      if(!passages.length){alert(`'${bookKw}'에 해당하는 지문이 시트에 없습니다.`);return;}
+      if(!passages.length){setIrrelModal({stage:'done',bookKw,found:[],info:`'${bookKw}'에 해당하는 지문이 시트에 없습니다.`,report:[],changes:[]});return;}
       setIrrelFix(st=>({...st,total:passages.length}));
       const found=[];let scanned=0,withIrrel=0,loadFail=0,noText=0;
-      for(let k=0;k<passages.length;k+=8){
-        const batch=passages.slice(k,k+8);
+      for(let k=0;k<passages.length;k+=12){
+        const batch=passages.slice(k,k+12);
         const rs=await Promise.all(batch.map(sp=>jsonpFetch(appsUrl,{action:'getQuestions',pid:sp.id}).catch(()=>({ok:false,questions:[]}))));
         batch.forEach((sp,j)=>{
           const r=rs[j];if(!r||!r.ok){loadFail++;return;}
@@ -2989,15 +2992,23 @@ function App(){
         });
         scanned+=batch.length;setIrrelFix(st=>({...st,done:scanned}));
       }
-      if(!found.length){alert(`🧹 점검 완료 — ${kw?`'${bookKw}' `:''}지문 ${passages.length}개 · 무관 문항 ${withIrrel}개\n극단 표현이 든 무관 문장이 없습니다.`+(loadFail?`\n(문제 불러오기 실패 ${loadFail}개)`:'')+(noText?`\n(지문 본문 없어 건너뜀 ${noText}개)`:''));return;}
-      const preview=found.slice(0,12).map(f=>`· ${f.label} [${f.words.join(', ')}]`).join('\n')+(found.length>12?`\n… 외 ${found.length-12}개`:'');
-      if(!confirm(`🧹 무관 문항 ${withIrrel}개 중 ${found.length}개에 극단 표현이 있습니다.\n\n${preview}\n\n이 문장들만 중립 표현으로 다시 써서 출제DB에 저장할까요?\n- 학생에게 보이는 문장만 바꾸고 나머지(위치·해설 등)는 그대로\n- 저장 전에 원본 백업 파일(JSON)이 먼저 다운로드됩니다\n- API 최대 ${found.length*2}회`+(loadFail?`\n(문제 불러오기 실패 ${loadFail}개는 제외)`:'')+(noText?`\n(지문 본문 없어 건너뜀 ${noText}개)`:'')))return;
-      const stamp=new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
-      const backup=found.map(f=>({pid:f.pid,label:f.label,type:'irrelevant',data_json:f.q.data_json,answer:f.q.answer||''}));
-      try{localStorage.setItem('te_irrel_backup_'+stamp,JSON.stringify(backup));}catch(e){} // 다운로드가 막힐 때 대비
-      dl(`무관문장_백업_${stamp}.json`,backup);
-      setIrrelFix({run:true,done:0,total:found.length,phase:'수정'});
-      const report=[];const changes=[];let saved=0,kept=0,failed=0;
+      const notes=[];if(loadFail)notes.push(`문제 불러오기 실패 ${loadFail}개 제외`);if(noText)notes.push(`지문 본문 없어 건너뜀 ${noText}개`);
+      const info=`${kw?`'${bookKw}' `:''}지문 ${passages.length}개 · 무관 문항 ${withIrrel}개 중 ${found.length}개에 극단 표현`+(notes.length?` (${notes.join(' · ')})`:'');
+      setIrrelModal({stage:found.length?'confirm':'done',bookKw,found,info:found.length?info:info+'\n극단 표현이 든 무관 문장이 없습니다.',report:[],changes:[]});
+    }catch(e){setIrrelModal({stage:'done',found:[],info:'무관 문장 점검 실패: '+e.message,report:[],changes:[]});}
+    finally{running.current=false;setIrrelFix({run:false,done:0,total:0,phase:''});}
+  },[apiKey,appsUrl]);
+  const applyIrrelFix=useCallback(async(found)=>{
+    if(running.current||!found||!found.length)return;
+    running.current=true;
+    setIrrelModal(null);
+    const stamp=new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
+    const backup=found.map(f=>({pid:f.pid,label:f.label,type:'irrelevant',data_json:f.q.data_json,answer:f.q.answer||''}));
+    try{localStorage.setItem('te_irrel_backup_'+stamp,JSON.stringify(backup));}catch(e){} // 다운로드가 막힐 때 대비
+    irrelDl(`무관문장_백업_${stamp}.json`,backup);
+    setIrrelFix({run:true,done:0,total:found.length,phase:'수정'});
+    const report=[];const changes=[];let saved=0,kept=0,failed=0;
+    try{
       for(const f of found){
         try{
           const passage=f.sents.map((x,i)=>`[${i}] ${typeof x==='string'?x:(x&&x.text)||''}`).join('\n');
@@ -3008,20 +3019,19 @@ function App(){
             const nw=irrelExtremeWords(ns,passage);
             if(ns!==best&&nw.length<bestW.length){best=ns;bestW=nw;}
           }
-          if(best===f.sent){kept++;report.push(`${f.label}: 그대로 (다시 쓰기 실패)`);setIrrelFix(st=>({...st,done:st.done+1}));continue;}
+          if(best===f.sent){kept++;report.push({label:f.label,st:'그대로 (다시 쓰기 실패)'});setIrrelFix(st=>({...st,done:st.done+1}));continue;}
           const cands=[...f.d.candidates];cands[f.sel]=best;
           const nd={...f.d,candidates:cands};
           const sr=await formPostFetch(appsUrl,{action:'saveQuestions',pid:f.pid,questions_json:JSON.stringify([{type:'irrelevant',data_json:JSON.stringify(nd),answer:f.q.answer||''}])});
           if(!sr.ok&&!sr.warning)throw new Error(sr.error||'저장 실패');
           saved++;changes.push({pid:f.pid,label:f.label,before:f.sent,after:best,left:bestW});
-          report.push(`${f.label}: ✓`+(bestW.length?` (⚠ 남음: ${bestW.join(', ')})`:''));
-        }catch(e){failed++;report.push(`${f.label}: ✗ ${e.message}`);}
+          report.push({label:f.label,st:'✓'+(bestW.length?` (⚠ 남음: ${bestW.join(', ')})`:'')});
+        }catch(e){failed++;report.push({label:f.label,st:'✗ '+e.message});}
         setIrrelFix(st=>({...st,done:st.done+1}));
       }
-      if(changes.length)dl(`무관문장_수정내역_${stamp}.json`,changes);
-      alert(`🧹 무관 문장 수정 완료\n저장 ${saved} · 그대로 ${kept} · 실패 ${failed}\n\n`+report.join('\n')+(changes.length?'\n\n바뀐 문장 전후는 다운로드된 「무관문장_수정내역」 파일에서 확인하세요.':''));
-    }catch(e){alert('무관 문장 점검 실패: '+e.message);}
-    finally{running.current=false;setIrrelFix({run:false,done:0,total:0,phase:''});}
+      if(changes.length)irrelDl(`무관문장_수정내역_${stamp}.json`,changes);
+      setIrrelModal({stage:'done',found:[],info:`무관 문장 수정 완료 — 저장 ${saved} · 그대로 ${kept} · 실패 ${failed}`,report,changes});
+    }finally{running.current=false;setIrrelFix({run:false,done:0,total:0,phase:''});}
   },[apiKey,appsUrl]);
 
 
@@ -3922,6 +3932,36 @@ function App(){
         </div>);
       })()}
 
+      {irrelModal&&(/* 59차: 무관 표현 점검 결과·실행 확인·완료 결과 (페이지 안 창) */
+        <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,.5)',zIndex:300,display:'flex',alignItems:'flex-start',justifyContent:'center',padding:'40px 10px',overflow:'auto'}}>
+          <div style={{background:'#fff',borderRadius:12,width:'min(760px,96vw)',maxHeight:'86vh',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 8px 32px rgba(0,0,0,.25)'}}>
+            <div style={{background:'#0F6E56',color:'#fff',padding:'12px 16px',fontWeight:700,fontSize:15,flexShrink:0}}>🧹 무관 표현 점검{irrelModal.stage==='done'?' — 결과':''}</div>
+            <div style={{padding:'12px 16px',fontSize:13,lineHeight:1.6,whiteSpace:'pre-wrap',borderBottom:'1px solid #eee',flexShrink:0}}>{irrelModal.info}</div>
+            <div style={{overflow:'auto',padding:'8px 16px',flex:1}}>
+              {irrelModal.stage==='confirm'&&irrelModal.found.map((f,i)=>(
+                <div key={f.pid} style={{padding:'8px 0',borderBottom:'1px solid #f2f2f2',fontSize:13}}>
+                  <div style={{fontWeight:600,color:'#3a2a20'}}>{i+1}. {f.label} <span style={{color:'#b3261e',fontWeight:700}}>[{f.words.join(', ')}]</span></div>
+                  <div style={{color:'#555',marginTop:2}}>{f.sent}</div>
+                </div>))}
+              {irrelModal.stage==='done'&&irrelModal.changes.map(c=>(
+                <div key={c.pid} style={{padding:'8px 0',borderBottom:'1px solid #f2f2f2',fontSize:13}}>
+                  <div style={{fontWeight:600,color:'#3a2a20'}}>{c.label}{c.left&&c.left.length?<span style={{color:'#b3261e'}}> (⚠ 남음: {c.left.join(', ')})</span>:null}</div>
+                  <div style={{color:'#999',textDecoration:'line-through',marginTop:2}}>{c.before}</div>
+                  <div style={{color:'#0F6E56',marginTop:2}}>{c.after}</div>
+                </div>))}
+              {irrelModal.stage==='done'&&irrelModal.report.filter(r=>!r.st.startsWith('✓')).map((r,i)=>(
+                <div key={'r'+i} style={{padding:'6px 0',fontSize:13,color:'#b3261e'}}>{r.label}: {r.st}</div>))}
+            </div>
+            <div style={{padding:'10px 16px',display:'flex',gap:8,justifyContent:'flex-end',borderTop:'1px solid #eee',flexShrink:0,flexWrap:'wrap'}}>
+              {irrelModal.stage==='confirm'?<>
+                <span style={{fontSize:12,color:'#86868B',marginRight:'auto',alignSelf:'center'}}>학생에게 보이는 문장만 바꿈 · 원본 백업 파일 먼저 다운로드 · API 최대 {irrelModal.found.length*2}회</span>
+                <button onClick={()=>setIrrelModal(null)} style={{padding:'0 16px',height:34,borderRadius:980,border:'none',background:'#f0f0f2',color:'#515154',fontWeight:600,cursor:'pointer'}}>취소</button>
+                <button onClick={()=>applyIrrelFix(irrelModal.found)} style={{padding:'0 16px',height:34,borderRadius:980,border:'none',background:'#0F6E56',color:'#fff',fontWeight:700,cursor:'pointer'}}>{irrelModal.found.length}개 수정 실행</button>
+              </>:<button onClick={()=>setIrrelModal(null)} style={{padding:'0 16px',height:34,borderRadius:980,border:'none',background:'#0F6E56',color:'#fff',fontWeight:700,cursor:'pointer'}}>닫기</button>}
+            </div>
+          </div>
+        </div>
+      )}
       {judgeModal&&<JudgeEditor key={judgePid(judgeModal.slot)} slot={judgeModal.slot} saved={judgeModal.saved} apiKey={apiKey} saving={judgeSaving}
         onClose={()=>setJudgeModal(null)} onSave={(d)=>saveJudge(judgeModal.slot,d)}/>}
       {stuModal&&(()=>{
