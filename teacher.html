@@ -236,6 +236,12 @@ CRITICAL CSAT 평가원 irrelevant sentence rules:
   * Sentences with no shared vocabulary (too easy)
   * Sentences that are factually wrong but logically aligned (not 평가원 style)
 
+STYLE CAMOUFLAGE (학생 피드백 54차 — 극단 표현 때문에 정답이 바로 티 나는 문제 방지):
+- The irrelevant sentence must BLEND IN stylistically. Match the passage's tone, sentence length, and degree of hedging.
+- Do NOT use superlatives or absolute/extreme wording that the passage itself does not use: e.g. most/least + adjective (most reliable, most effective, most important), best, worst, -est forms, always, never, only, all, every, entirely, completely, absolutely, solely, guaranteed, the key to, crucial/essential/vital.
+- Do NOT write evaluative or prescriptive sentences ("X is the most effective way to...", "People should always...") unless the passage is written that way.
+- Prefer a neutral, descriptive, factual-sounding sentence (like a plausible detail or example) whose CONTENT drifts away from the argument. The 'wrongness' must come from logic, never from tone.
+
 Recommended position should be in the MIDDLE of the passage (not first/last), where breaking the flow creates genuine difficulty.
 
 Passage:
@@ -273,6 +279,32 @@ function irrelFieldsFromParsed(parsed){
   return {irrel_candidates:parsed.candidates,irrel_sel:0,
     irrel_insert_pos:parsed.recommended_pos||1,irrel_confirmed:false,
     irrelevant_sentence_index:parsed.recommended_pos||1};
+}
+// 54차: 무관문장 극단 표현 검사 — 지문에 없는 최상급·단정 표현이 들어간 후보를 찾아냄
+const IRREL_EXTREME_RE=/\b(most|least|best|worst|always|never|only|all|every|entirely|completely|absolutely|solely|totally|guaranteed?|essential|crucial|vital|undoubtedly|certainly|perfect(?:ly)?)\b/gi;
+function irrelExtremeWords(sentence,passageText){
+  const src=String(passageText||'').toLowerCase();
+  // 'not only'·'at all'·'after all'·'all of'는 단정 표현이 아니므로 검사에서 뺌
+  const sen=String(sentence||'').replace(/\b(not only|at all|after all|above all|first of all|all of)\b/gi,' ');
+  const hits=sen.match(IRREL_EXTREME_RE)||[];
+  return [...new Set(hits.map(w=>w.toLowerCase()))].filter(w=>!new RegExp('\\b'+w+'\\b').test(src));
+}
+// 54차: 극단 표현이 든 후보만 1회 다시 쓰게 함 (개별·일괄 자동출제 공용)
+async function irrelFixExtreme(apiKey,passage,parsed){
+  const flagged=(parsed?.candidates||[]).map((c,i)=>({i,c,w:irrelExtremeWords(c,passage)})).filter(x=>x.w.length);
+  if(flagged.length){
+    try{
+      const fixPrompt=`Passage:\n${passage}\n\nThese irrelevant-sentence candidates give themselves away with extreme wording the passage does not use. Rewrite EACH one so it keeps the same off-topic logic but uses neutral, descriptive wording that matches the passage's tone. Do NOT use: most, least, best, worst, always, never, only, all, every, entirely, completely, absolutely, solely, essential, crucial, vital, or any superlative.\n\n${flagged.map(x=>`[${x.i}] ${x.c}  (remove: ${x.w.join(', ')})`).join('\n')}\n\nReturn JSON only: {"rewrites":[{"index":0,"sentence":"..."}]}`;
+      const d2=await callClaude(apiKey,AUTHOR_SYS,fixPrompt);
+      const r2=parseJSON(d2.content[0].text);
+      (r2?.rewrites||[]).forEach(r=>{
+        const ix=Number(r?.index);
+        if(Number.isInteger(ix)&&parsed.candidates[ix]!=null&&typeof r.sentence==='string'&&r.sentence.trim())
+          parsed.candidates[ix]=r.sentence.trim();
+      });
+    }catch(_){/* 재작성 실패 시 원래 후보 유지 */}
+  }
+  return parsed;
 }
 
 // ── 순서배열 정규화기 ──────────────────────────────
@@ -1136,6 +1168,7 @@ blank rules (CSAT-style):
 - distractors should NOT be obvious synonyms of the answer (would create ambiguity)
 - One distractor should be the OPPOSITE/REVERSE of correct (most reliable trap)
 - One distractor should be PARTIALLY correct (only covers part of the meaning)
+irrelevant rules (35번): candidates share the passage's topic/vocab but break the logical flow; match the passage's neutral tone — NO superlatives or absolute wording (most reliable/effective, best, always, never, only, all, entirely, essential) unless the passage itself uses them. The 'wrongness' must come from logic, never from tone.
 blank.keyword=exact substring. order rules (CSAT-style 36~37번):
 - possible=false if <5 sentences (sentences too few for 3-block split)
 - ALL sentences except order_given_index must be in exactly one block (모든 문장 포함)
@@ -1473,7 +1506,7 @@ function AuthoringTool({apiKey, ghToken, ghRepo, appsUrl, slots, onSlotChange, o
     try{
       const passage=(pData.sentences||[]).map((s,i)=>`[${i}] ${typeof s==='string'?s:s.text||''}`).join('\n');
       const d=await callClaude(apiKey,AUTHOR_SYS,buildIrrelPrompt(passage));
-      const parsed=parseJSON(d.content[0].text);
+      const parsed=await irrelFixExtreme(apiKey,passage,parseJSON(d.content[0].text));
       const f=irrelFieldsFromParsed(parsed);
       upPDeep(p=>({...p,...f}));
       setGenLoading('');return {ok:true};
@@ -2834,7 +2867,7 @@ function App(){
         catch(e){errs.push('요약');}
       }
       if(!pd.irrel_candidates?.length){
-        try{const d=await callClaude(apiKey,AUTHOR_SYS,buildIrrelPrompt(passage));Object.assign(fields,irrelFieldsFromParsed(parseJSON(d.content[0].text)));}
+        try{const d=await callClaude(apiKey,AUTHOR_SYS,buildIrrelPrompt(passage));Object.assign(fields,irrelFieldsFromParsed(await irrelFixExtreme(apiKey,passage,parseJSON(d.content[0].text))));}
         catch(e){errs.push('무관');}
       }
       if(Object.keys(fields).length)upSlot(s.id,{passageData:{...pd,...fields}});
@@ -2917,6 +2950,79 @@ function App(){
     setJudgeAll({run:false,done:0,total:0});
     alert(`⚖ 일괄 주제 판별 완료\n저장 ${made} · 건너뜀 ${skipped} · 실패 ${failed}\n\n`+report.join('\n')+'\n\n⚠ 표시된 지문은 슬롯의 [판별] 버튼으로 열어 확인하세요.'+(failed?'\n✗ 실패한 지문은 [판별] 버튼이 회색으로 표시됩니다.':'')+(report.some(x=>/판정 확인|재판정 실패|재판정 다름/.test(x))?'\n⚠ 판정 확인이 필요한 지문은 [판별] 버튼이 주황색(⚠판별)으로 표시됩니다.':''));
   },[slots,apiKey,appsUrl]);
+
+  // 🧹 55차: 이미 출제DB에 저장된 무관 문장 중 극단 표현(지문에 없는 most·best·always 등)이 든 것만 찾아 고쳐 저장.
+  // 학생에게 보이는 문장(candidates[sel])만 수정, 나머지 필드(sel·insert_pos·confirmed·해설 등)는 그대로. 저장 전 원본 백업 JSON 다운로드.
+  const [irrelFix,setIrrelFix]=useState({run:false,done:0,total:0,phase:''});
+  const fixIrrelAll=useCallback(async()=>{
+    if(running.current)return;
+    if(!apiKey){alert('API Key를 먼저 설정해주세요.');setShowSet(true);return;}
+    if(!appsUrl){alert('설정에서 Apps Script URL을 먼저 입력해주세요.');return;}
+    const dl=(name,obj)=>{try{const b=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);}catch(e){}};
+    // 56차: 교재 범위 지정 — 교재명·id 일부(기본 '빈순삽' = NE능률 빈순삽함/빈순삽합). 비우면 전체.
+    const bookKw=prompt('점검할 교재 이름(일부)을 입력하세요.\n기본값: 빈순삽 (빈순삽함·빈순삽합 모두 포함)\n비우고 확인하면 전체 교재를 점검합니다.','빈순삽');
+    if(bookKw===null)return;
+    const kw=bookKw.trim().toLowerCase();
+    running.current=true;
+    setIrrelFix({run:true,done:0,total:0,phase:'점검'});
+    try{
+      const pr=await jsonpFetch(appsUrl,{action:'getPassages'});
+      if(!pr.ok)throw new Error(pr.error||'지문 목록 불러오기 실패');
+      const passages=(pr.passages||[]).filter(p=>p&&p.id&&(!kw||[p.source,p.id,p.title].some(v=>String(v||'').toLowerCase().includes(kw))));
+      if(!passages.length){alert(`'${bookKw}'에 해당하는 지문이 시트에 없습니다.`);return;}
+      setIrrelFix(st=>({...st,total:passages.length}));
+      const found=[];let scanned=0,withIrrel=0,loadFail=0,noText=0;
+      for(let k=0;k<passages.length;k+=8){
+        const batch=passages.slice(k,k+8);
+        const rs=await Promise.all(batch.map(sp=>jsonpFetch(appsUrl,{action:'getQuestions',pid:sp.id}).catch(()=>({ok:false,questions:[]}))));
+        batch.forEach((sp,j)=>{
+          const r=rs[j];if(!r||!r.ok){loadFail++;return;}
+          const q=(r.questions||[]).find(x=>x.type==='irrelevant');if(!q||!q.data_json)return;
+          let d;try{d=JSON.parse(q.data_json);}catch(e){return;}
+          const sel=d.sel||0;const sent=(d.candidates||[])[sel];if(!sent)return;
+          let sents=[];try{sents=sp.sentences_json?JSON.parse(sp.sentences_json):[];}catch(e){}
+          const ptext=sents.map(x=>typeof x==='string'?x:(x&&x.text)||'').join(' ');
+          if(!ptext.trim()){noText++;return;} // 지문 본문이 없으면 비교 불가 → 건너뜀
+          withIrrel++;
+          const w=irrelExtremeWords(sent,ptext);
+          if(w.length)found.push({pid:sp.id,label:[sp.source,sp.chapter,sp.number].filter(Boolean).join(' ')||sp.id,q,d,sel,sent,words:w,sents});
+        });
+        scanned+=batch.length;setIrrelFix(st=>({...st,done:scanned}));
+      }
+      if(!found.length){alert(`🧹 점검 완료 — ${kw?`'${bookKw}' `:''}지문 ${passages.length}개 · 무관 문항 ${withIrrel}개\n극단 표현이 든 무관 문장이 없습니다.`+(loadFail?`\n(문제 불러오기 실패 ${loadFail}개)`:'')+(noText?`\n(지문 본문 없어 건너뜀 ${noText}개)`:''));return;}
+      const preview=found.slice(0,12).map(f=>`· ${f.label} [${f.words.join(', ')}]`).join('\n')+(found.length>12?`\n… 외 ${found.length-12}개`:'');
+      if(!confirm(`🧹 무관 문항 ${withIrrel}개 중 ${found.length}개에 극단 표현이 있습니다.\n\n${preview}\n\n이 문장들만 중립 표현으로 다시 써서 출제DB에 저장할까요?\n- 학생에게 보이는 문장만 바꾸고 나머지(위치·해설 등)는 그대로\n- 저장 전에 원본 백업 파일(JSON)이 먼저 다운로드됩니다\n- API 최대 ${found.length*2}회`+(loadFail?`\n(문제 불러오기 실패 ${loadFail}개는 제외)`:'')+(noText?`\n(지문 본문 없어 건너뜀 ${noText}개)`:'')))return;
+      const stamp=new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
+      const backup=found.map(f=>({pid:f.pid,label:f.label,type:'irrelevant',data_json:f.q.data_json,answer:f.q.answer||''}));
+      try{localStorage.setItem('te_irrel_backup_'+stamp,JSON.stringify(backup));}catch(e){} // 다운로드가 막힐 때 대비
+      dl(`무관문장_백업_${stamp}.json`,backup);
+      setIrrelFix({run:true,done:0,total:found.length,phase:'수정'});
+      const report=[];const changes=[];let saved=0,kept=0,failed=0;
+      for(const f of found){
+        try{
+          const passage=f.sents.map((x,i)=>`[${i}] ${typeof x==='string'?x:(x&&x.text)||''}`).join('\n');
+          let best=f.sent,bestW=f.words;
+          for(let t=0;t<2&&bestW.length;t++){
+            const r=await irrelFixExtreme(apiKey,passage,{candidates:[best]});
+            const ns=(r.candidates&&r.candidates[0])||best;
+            const nw=irrelExtremeWords(ns,passage);
+            if(ns!==best&&nw.length<bestW.length){best=ns;bestW=nw;}
+          }
+          if(best===f.sent){kept++;report.push(`${f.label}: 그대로 (다시 쓰기 실패)`);setIrrelFix(st=>({...st,done:st.done+1}));continue;}
+          const cands=[...f.d.candidates];cands[f.sel]=best;
+          const nd={...f.d,candidates:cands};
+          const sr=await formPostFetch(appsUrl,{action:'saveQuestions',pid:f.pid,questions_json:JSON.stringify([{type:'irrelevant',data_json:JSON.stringify(nd),answer:f.q.answer||''}])});
+          if(!sr.ok&&!sr.warning)throw new Error(sr.error||'저장 실패');
+          saved++;changes.push({pid:f.pid,label:f.label,before:f.sent,after:best,left:bestW});
+          report.push(`${f.label}: ✓`+(bestW.length?` (⚠ 남음: ${bestW.join(', ')})`:''));
+        }catch(e){failed++;report.push(`${f.label}: ✗ ${e.message}`);}
+        setIrrelFix(st=>({...st,done:st.done+1}));
+      }
+      if(changes.length)dl(`무관문장_수정내역_${stamp}.json`,changes);
+      alert(`🧹 무관 문장 수정 완료\n저장 ${saved} · 그대로 ${kept} · 실패 ${failed}\n\n`+report.join('\n')+(changes.length?'\n\n바뀐 문장 전후는 다운로드된 「무관문장_수정내역」 파일에서 확인하세요.':''));
+    }catch(e){alert('무관 문장 점검 실패: '+e.message);}
+    finally{running.current=false;setIrrelFix({run:false,done:0,total:0,phase:''});}
+  },[apiKey,appsUrl]);
 
 
   const reanalyze=useCallback(async(slot)=>{
@@ -3513,15 +3619,15 @@ function App(){
 
   return(
     <div style={{minHeight:'100vh',background:'#F5F5F7',overflowX:'hidden'}}>
-      <div style={{background:'#FBFBFD',padding:'0 clamp(6px,1.5vw,18px)',display:'flex',alignItems:'center',
-        justifyContent:'space-between',height:52,gap:8,position:'sticky',top:0,zIndex:100,
+      <div style={{background:'#FBFBFD',padding:'6px clamp(6px,1.5vw,18px)',display:'flex',alignItems:'center',
+        justifyContent:'space-between',minHeight:52,boxSizing:'border-box',gap:8,position:'sticky',top:0,zIndex:100,
         borderBottom:'1px solid #D2D2D7',boxShadow:'0 1px 3px rgba(0,0,0,.04)'}}>
         <div style={{color:'#1D1D1F',fontWeight:700,fontSize:'clamp(11px,1.4vw,14px)',whiteSpace:'nowrap',flexShrink:0}}>대단한영어</div>
-        <div style={{display:'flex',gap:'clamp(3px,0.5vw,7px)',alignItems:'center',minWidth:0}}>
+        <div style={{display:'flex',gap:'clamp(4px,0.6vw,7px)',alignItems:'center',minWidth:0,flexWrap:'wrap',justifyContent:'flex-end',rowGap:6}}>{/* 57차: 좁은 화면(태블릿)에서 넘치면 줄바꿈 */}
           <div style={{display:'flex',gap:2,background:'#E8E8ED',borderRadius:8,padding:3,flexShrink:0}}>
             {['teacher','student','authoring'].map(m=>(
               <button key={m} onClick={()=>setViewMode(m)}
-                style={{padding:'5px clamp(8px,1vw,13px)',fontSize:'clamp(11px,1.2vw,12px)',fontWeight:600,whiteSpace:'nowrap',
+                style={{padding:'0 clamp(8px,1vw,13px)',height:24,fontSize:12,fontWeight:600,whiteSpace:'nowrap',
                   background:viewMode===m?'#fff':'transparent',
                   color:viewMode===m?'#8e1530':'#6C6C70',
                   border:'none',borderRadius:6,cursor:'pointer',transition:'.15s'}}>
@@ -3529,27 +3635,27 @@ function App(){
               </button>
             ))}
           </div>
-          <span style={{fontSize:11,fontWeight:600,padding:'4px 10px',borderRadius:980,
+          <span style={{fontSize:12,fontWeight:600,padding:'0 11px',height:30,display:'inline-flex',alignItems:'center',boxSizing:'border-box',borderRadius:980,
             background:keyOk?'#e9f4ea':'#fcebed',
             color:keyOk?'#2f7d3b':'#c8102e'}}>{keyOk?'API ✓':'미설정'}</span>
 
           {viewMode!=='authoring'&&<button onClick={loadFromSheet} disabled={sheetLoading}
             style={{background:'#e8eef6',color:'#2b5b8a',border:'none',
-              borderRadius:980,padding:'5px 12px',fontSize:11,fontWeight:600,cursor:'pointer',lineHeight:'1.4',whiteSpace:'nowrap'}}>{sheetLoading?'로딩...':'LOAD'}</button>}
+              borderRadius:980,padding:'0 11px',height:30,fontSize:12,fontWeight:600,cursor:'pointer',lineHeight:'1.4',whiteSpace:'nowrap'}}>{sheetLoading?'로딩...':'LOAD'}</button>}
           {viewMode!=='authoring'&&<button onClick={saveAllToSheet} disabled={sheetSaving}
             style={{background:sheetSaving?'#E8E8ED':'#e8eef6',color:'#2b5b8a',border:'none',
-              borderRadius:980,padding:'5px 12px',fontSize:11,fontWeight:600,cursor:'pointer',lineHeight:'1.4',whiteSpace:'nowrap'}}>{sheetSaving?'저장중...':'SAVE'}</button>}
+              borderRadius:980,padding:'0 11px',height:30,fontSize:12,fontWeight:600,cursor:'pointer',lineHeight:'1.4',whiteSpace:'nowrap'}}>{sheetSaving?'저장중...':'SAVE'}</button>}
           {viewMode!=='authoring'&&<button onClick={()=>bulkTogglePublic(true)} disabled={sheetSaving}
             title="저장된 슬롯 모두 공개"
             style={{background:'#e9f4ea',color:'#2f7d3b',border:'none',
-              borderRadius:980,padding:'5px 12px',fontSize:11,fontWeight:600,cursor:'pointer',lineHeight:'1.4',whiteSpace:'nowrap'}}>전체공개</button>}
+              borderRadius:980,padding:'0 11px',height:30,fontSize:12,fontWeight:600,cursor:'pointer',lineHeight:'1.4',whiteSpace:'nowrap'}}>전체공개</button>}
           {viewMode!=='authoring'&&<button onClick={()=>bulkTogglePublic(false)} disabled={sheetSaving}
             title="저장된 슬롯 모두 비공개"
             style={{background:'#f0f0f2',color:'#515154',border:'none',
-              borderRadius:980,padding:'5px 12px',fontSize:11,fontWeight:600,cursor:'pointer',lineHeight:'1.4',whiteSpace:'nowrap'}}>전체비공개</button>}
+              borderRadius:980,padding:'0 11px',height:30,fontSize:12,fontWeight:600,cursor:'pointer',lineHeight:'1.4',whiteSpace:'nowrap'}}>전체비공개</button>}
           {viewMode!=='authoring'&&<div style={{position:'relative',display:'inline-flex',alignItems:'center'}}>
             <button onClick={()=>setGhDd(p=>!p)}
-              style={{background:'#f0f0f2',color:'#1D1D1F',border:'none',borderRadius:980,padding:'5px 12px',fontSize:11,fontWeight:600,cursor:'pointer',display:'inline-flex',alignItems:'center',gap:4,lineHeight:'1.4',whiteSpace:'nowrap'}}>
+              style={{background:'#f0f0f2',color:'#1D1D1F',border:'none',borderRadius:980,padding:'0 11px',height:30,fontSize:12,fontWeight:600,cursor:'pointer',display:'inline-flex',alignItems:'center',gap:4,lineHeight:'1.4',whiteSpace:'nowrap'}}>
               <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
               GitHub ▾</button>
             {ghDd&&<div style={{position:'absolute',top:'100%',right:0,marginTop:4,background:'#1e293b',borderRadius:8,boxShadow:'0 4px 16px rgba(0,0,0,.4)',zIndex:999,minWidth:130,overflow:'hidden'}} onMouseLeave={()=>setGhDd(false)}>
@@ -3582,18 +3688,18 @@ function App(){
           <div style={{position:'relative',display:'inline-flex',alignItems:'center'}}>
             <button onClick={()=>setStuModal({kind:'all',slot:null,opts:{...stuOpts}})}
               style={{background:'#f0f0f2',color:'#515154',border:'none',
-                borderRadius:980,padding:'5px 12px',fontSize:11,fontWeight:600,cursor:'pointer',lineHeight:'1.4',whiteSpace:'nowrap'}}>출력</button>
+                borderRadius:980,padding:'0 11px',height:30,fontSize:12,fontWeight:600,cursor:'pointer',lineHeight:'1.4',whiteSpace:'nowrap'}}>출력</button>
           </div>
           <button onClick={()=>importFileRef.current&&importFileRef.current.click()} disabled={!!importRun} title="미리 분석된 지문 JSON을 지문DB에 저장 (슬롯은 그대로)"
             style={{background:'#eef6ee',color:'#2d7a3e',border:'none',
-              borderRadius:980,padding:'5px 11px',fontSize:11,fontWeight:600,cursor:importRun?'default':'pointer',lineHeight:'1.4',whiteSpace:'nowrap'}}>{importRun?`가져오는 중 ${importRun.done}/${importRun.total}`:'📥 분석 가져오기'}</button>
+              borderRadius:980,padding:'0 11px',height:30,fontSize:12,fontWeight:600,cursor:importRun?'default':'pointer',lineHeight:'1.4',whiteSpace:'nowrap'}}>{importRun?`가져오는 중 ${importRun.done}/${importRun.total}`:'📥 분석 가져오기'}</button>
           <input ref={importFileRef} type="file" accept=".json,application/json" style={{display:'none'}} onChange={e=>{const f=e.target.files&&e.target.files[0];e.target.value='';importAnalysisFile(f);}}/>{/* [50차] */}
           <button onClick={()=>setShowSet(v=>!v)} title="설정"
             style={{background:'#f0f0f2',color:'#515154',border:'none',
-              borderRadius:980,padding:'5px 11px',fontSize:11,fontWeight:600,cursor:'pointer',lineHeight:'1.4',whiteSpace:'nowrap'}}>설정</button>
+              borderRadius:980,padding:'0 11px',height:30,fontSize:12,fontWeight:600,cursor:'pointer',lineHeight:'1.4',whiteSpace:'nowrap'}}>설정</button>
           <button onClick={()=>{if(confirm('초기화?')){const f=Array.from({length:12},(_,i)=>makeSlot(i));setSlots(f);saveSlots(f);}}} title="전체 초기화"
             style={{background:'#fcebed',color:'#c8102e',border:'none',
-              borderRadius:980,padding:'5px 10px',fontSize:13,cursor:'pointer',lineHeight:1,display:'inline-flex',alignItems:'center'}}>✕</button>
+              borderRadius:980,padding:'0 12px',height:30,fontSize:13,cursor:'pointer',lineHeight:1,display:'inline-flex',alignItems:'center'}}>✕</button>
         </div>
       </div>
 
@@ -4256,7 +4362,7 @@ function App(){
         </div>}
 
         <div style={{background:'#fff',borderRadius:10,border:'0.5px solid #D2D2D7',
-          padding:'8px 12px',marginBottom:12,display:'flex',alignItems:'center',gap:6,flexWrap:'nowrap'}}>
+          padding:'8px 12px',marginBottom:12,display:'flex',alignItems:'center',gap:6,flexWrap:'wrap',rowGap:6}}>{/* 57차: 좁은 화면에서 줄바꿈 */}
           <span style={{fontSize:12,fontWeight:600,color:'#555',flexShrink:0}}>교재</span>
           <select onChange={e=>{if(!e.target.value)return;setSlots(prev=>prev.map(s=>({...s,meta:{...s.meta,source:e.target.value}})));}}
             value={slots.length&&slots.every(s=>s.meta.source===slots[0].meta.source)?slots[0].meta.source:''}
@@ -4271,40 +4377,46 @@ function App(){
               </optgroup>
             ))}
           </select>
-          <button onClick={()=>setShowBookMgr(true)} style={{padding:'6px 13px',fontSize:12,background:'#f0f0f2',border:'none',borderRadius:980,cursor:'pointer',whiteSpace:'nowrap',flexShrink:0,color:'#515154',fontWeight:600}}>교재관리</button>
+          <button onClick={()=>setShowBookMgr(true)} style={{padding:'0 12px',height:30,fontSize:12,background:'#f0f0f2',border:'none',borderRadius:980,cursor:'pointer',whiteSpace:'nowrap',flexShrink:0,color:'#515154',fontWeight:600}}>교재관리</button>
           <div style={{flex:1,minWidth:4}}/>
           <button onClick={()=>setFilterHot(f=>!f)} title={filterHot?'전체보기':'출제예상만 보기'}
-            style={{padding:'6px 13px',fontSize:12,fontWeight:600,borderRadius:980,border:'none',flexShrink:0,
+            style={{padding:'0 12px',height:30,fontSize:12,fontWeight:600,borderRadius:980,border:'none',flexShrink:0,
               background:filterHot?'#faf2dd':'#f0f0f2',
               color:filterHot?'#a17a12':'#515154',cursor:'pointer',whiteSpace:'nowrap'}}>
             ★ 출제
           </button>
           <button onClick={runAll} disabled={pending===0||!keyOk} title={'대기 '+pending+'개 전체 분석'}
-            style={{padding:'6px 13px',fontSize:12,fontWeight:600,flexShrink:0,
+            style={{padding:'0 12px',height:30,fontSize:12,fontWeight:600,flexShrink:0,
               background:pending>0&&keyOk?'#e8eef6':'#f0f0f2',color:pending>0&&keyOk?'#2b5b8a':'#86868B',
               border:'none',borderRadius:980,cursor:pending>0&&keyOk?'pointer':'default',whiteSpace:'nowrap'}}>
             분석 {pending}
           </button>
           <button onClick={autoAuthorAll} disabled={authorAll.run||!keyOk} title="분석 완료 슬롯 전체에 주제·요약·무관 자동 생성 (확인 후 시트 저장)"
-            style={{padding:'6px 13px',fontSize:12,fontWeight:700,flexShrink:0,
+            style={{padding:'0 12px',height:30,fontSize:12,fontWeight:700,flexShrink:0,
               background:authorAll.run?'#f0f0f2':keyOk?'#faf2dd':'#f0f0f2',color:authorAll.run?'#86868B':keyOk?'#a17a12':'#86868B',
               border:'none',borderRadius:980,cursor:authorAll.run||!keyOk?'default':'pointer',whiteSpace:'nowrap'}}>
             {authorAll.run?`⏳ ${authorAll.done}/${authorAll.total}`:'출제 3종'}
           </button>
           <button onClick={autoJudgeAll} disabled={judgeAll.run||!keyOk} title="시트에 저장된 슬롯 전체에 주제 판별 8문장 생성 + 출제DB 저장까지 한 번에 (이미 있는 지문은 건너뜀)"
-            style={{padding:'6px 13px',fontSize:12,fontWeight:700,flexShrink:0,
+            style={{padding:'0 12px',height:30,fontSize:12,fontWeight:700,flexShrink:0,
               background:judgeAll.run?'#f0f0f2':keyOk?'#f6e9ec':'#f0f0f2',color:judgeAll.run?'#86868B':keyOk?'#8e1530':'#86868B',
               border:'none',borderRadius:980,cursor:judgeAll.run||!keyOk?'default':'pointer',whiteSpace:'nowrap'}}>
             {judgeAll.run?`⏳ ${judgeAll.done}/${judgeAll.total}`:'주제 판별'}
           </button>
+          <button onClick={fixIrrelAll} disabled={irrelFix.run||!keyOk} title="출제DB에 이미 저장된 무관 문장 중 극단 표현(most·best·always 등)이 든 것만 찾아 다시 써서 저장 (원본 백업 다운로드)"
+            style={{padding:'0 12px',height:30,fontSize:12,fontWeight:700,flexShrink:0,
+              background:irrelFix.run?'#f0f0f2':keyOk?'#e8f3ef':'#f0f0f2',color:irrelFix.run?'#86868B':keyOk?'#0F6E56':'#86868B',
+              border:'none',borderRadius:980,cursor:irrelFix.run||!keyOk?'default':'pointer',whiteSpace:'nowrap'}}>
+            {irrelFix.run?`⏳ ${irrelFix.phase} ${irrelFix.done}/${irrelFix.total}`:'무관 표현 점검'}
+          </button>
           <button onClick={saveQuestionsOnlyAll} disabled={qSaveAll.run} title="출제DB(문제)만 일괄 저장 — 지문DB는 건너뛰어 빠름 (시트에 지문이 저장된 슬롯 대상)"
-            style={{padding:'6px 13px',fontSize:12,fontWeight:700,flexShrink:0,
+            style={{padding:'0 12px',height:30,fontSize:12,fontWeight:700,flexShrink:0,
               background:qSaveAll.run?'#f0f0f2':'#e9f4ea',color:qSaveAll.run?'#86868B':'#2f7d3b',
               border:'none',borderRadius:980,cursor:qSaveAll.run?'default':'pointer',whiteSpace:'nowrap'}}>
             {qSaveAll.run?`⏳ ${qSaveAll.done}/${qSaveAll.total}`:'문제만'}
           </button>
           <button onClick={()=>{const allOpen=slots.every(s=>s.open);setSlots(prev=>{const next=prev.map(s=>({...s,open:!allOpen}));saveSlots(next);return next;})}}
-            style={{padding:'6px 13px',fontSize:12,background:'#f0f0f2',color:'#515154',border:'none',
+            style={{padding:'0 12px',height:30,fontSize:12,background:'#f0f0f2',color:'#515154',border:'none',
               borderRadius:980,cursor:'pointer',whiteSpace:'nowrap',fontWeight:600,flexShrink:0,lineHeight:'1.4'}}>
             {slots.every(s=>s.open)?'접기':'펼치기'}
           </button>
